@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الجولات الدعوية — قسم الدعوة والإرشاد</title>
+<meta name="theme-color" content="#C98A1E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF6EC;--card:#fff;--line:#EBDDC2;--honey:#C98A1E;--honey-d:#9A6414;--honey-l:#E9B949;--brown:#4A3117;--muted:#8A7356;--soft:#FFF4DC;--ok:#3E8E5A;--bad:#C2503D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--brown);font-family:'Readex Pro',Tahoma,sans-serif;font-size:15px;line-height:1.7;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3,.brand b{font-family:'Alexandria','Readex Pro',sans-serif;margin:0}
+h2{font-size:20px}h3{font-size:17px;margin-bottom:12px}
+button,input,select,textarea{font-family:inherit;font-size:15px}
+.hidden{display:none!important}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.hwrap{max-width:1150px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.brand b{font-size:18px;display:block;color:var(--honey-d)}
+.brand small{color:var(--muted);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{width:46px;height:46px;border-radius:50%;object-fit:contain;flex:none}
+.logo-fb{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--honey-l),var(--honey));color:#fff;display:grid;place-items:center;font-family:Alexandria;font-size:20px;flex:none}
+.who{display:flex;align-items:center;gap:8px;font-size:14px}
+.chip{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--honey-d)}
+main{max-width:1150px;width:100%;margin:auto;padding:18px 16px 30px;flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(154,100,20,.05)}
+.btn{background:var(--honey);color:#fff;border:0;border-radius:10px;padding:9px 18px;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--honey-d)}
+.btn.ghost{background:#fff;color:var(--honey-d);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--soft)}
+.mini{border:1px solid var(--line);background:#fff;color:var(--brown);border-radius:8px;padding:3px 10px;cursor:pointer;font-size:13px;margin:2px}
+.mini:hover{background:var(--soft)}
+.mini.danger{color:var(--bad)}.mini.wa{color:#1f8f4e}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fffdf8;color:var(--brown)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--honey-l);border-color:var(--honey)}
+label{font-size:13px;color:var(--muted);display:block}
+.grid-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
+.grid-form .full{grid-column:1/-1}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar input[type=month]{width:auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 16px;cursor:pointer;color:var(--brown)}
+.tab.on{background:var(--honey);color:#fff;border-color:var(--honey)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat b{font-family:Alexandria;font-size:26px;color:var(--honey-d);display:block}
+.stat span{color:var(--muted);font-size:13px}
+.prog-wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.ring{--p:0;width:140px;height:140px;border-radius:50%;flex:none;display:grid;place-items:center;text-align:center;background:radial-gradient(closest-side,#fff 76%,transparent 77%),conic-gradient(var(--honey) calc(var(--p)*1%),#F3E7CF 0)}
+.ring b{font-family:Alexandria;font-size:30px;color:var(--honey-d);display:block;line-height:1}
+.ring small{font-size:12px;color:var(--muted)}
+.prog-cards{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;min-width:240px}
+.pc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fffdf8}
+.pc-h{display:flex;justify-content:space-between;font-weight:500}
+.pc-h b{color:var(--honey-d);font-family:Alexandria}
+.pc small{color:var(--muted)}
+.pc.done{border-color:#BFDCC8;background:#F4FBF6}.pc.done .pc-h b{color:var(--ok)}
+.bar{height:9px;background:#F3E7CF;border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--honey-l),var(--honey));border-radius:99px}
+.pc.done .bar>i,.bar.ok>i{background:linear-gradient(90deg,#7BC496,var(--ok))}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--soft);color:var(--honey-d);font-weight:500;text-align:right;padding:9px 10px;white-space:nowrap}
+td{border-top:1px solid #F3E9D6;padding:8px 10px;vertical-align:middle}
+tr:hover td{background:#FFFBF2}
+td small{color:var(--muted)}
+.p-hi{color:var(--ok);font-weight:600}.p-mid{color:var(--honey-d);font-weight:600}.p-lo{color:var(--bad);font-weight:600}
+.link{color:var(--honey-d);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.empty{color:var(--muted);text-align:center;padding:16px}
+.off{opacity:.55}
+.login{max-width:400px;margin:40px auto;text-align:center}
+.login .logo,.login .logo-fb{width:84px;height:84px;margin:0 auto 10px;font-size:34px}
+.login form{text-align:right;display:grid;gap:12px;margin-top:16px}
+.note{background:var(--soft);border:1px dashed var(--honey-l);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--honey-d);margin-top:14px;text-align:right}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+.modal{position:fixed;inset:0;background:rgba(74,49,23,.35);display:grid;place-items:center;z-index:50;padding:16px}
+.modal .box{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:20px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--brown);color:#fff;padding:10px 20px;border-radius:10px;z-index:60;font-size:14px}
+#toast.bad{background:var(--bad)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:16px;border-top:1px solid var(--line);background:#fff}
+footer b{color:var(--honey-d);font-weight:500}
+.loading{color:var(--muted);text-align:center;padding:30px}
+@media(max-width:600px){.who .nm{display:none}.ring{margin:auto}.brand b{font-size:16px}}
+</style>
+</head>
+<body>
+<header id="hdr" class="hidden">
+  <div class="hwrap">
+    <div class="brand"><span class="logoSlot"></span><div><b class="tTitle">الجولات الدعوية</b><small class="tSub">قسم الدعوة والإرشاد</small></div></div>
+    <div class="who"><span class="nm" id="whoName"></span><span class="chip" id="whoRole"></span><button class="mini" data-act="logout">خروج</button></div>
+  </div>
+</header>
+<main id="main"><div class="loading">جارٍ التحميل…</div></main>
+<footer>جميع الحقوق محفوظة © <span id="yr"></span> — <span class="tDept">قسم الدعوة والإرشاد</span><br>إعداد <b>أ. أنس حسام عكيلة</b></footer>
+<div id="modal" class="modal hidden"><div class="box" id="modalBody"></div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+/* ================= الإعداد =================
+   ضع هنا بيانات مشروع Firebase (من: إعدادات المشروع ← تطبيقاتك ← تطبيق ويب).
+   إذا بقيت فارغة يعمل الموقع في «الوضع التجريبي» على هذا الجهاز فقط. */
+const firebaseConfig = {
+  apiKey: "AIzaSyBjqu4fwWywRRO8xo1SPqZNzSOmtR6QNs8",
+  authDomain: "dawah-50456.firebaseapp.com",
+  projectId: "dawah-50456",
+  storageBucket: "dawah-50456.firebasestorage.app",
+  messagingSenderId: "1060466451945",
+  appId: "1:1060466451945:web:9253484e119a678e759778"
+};
+const DOMAIN = 'dawah-tours.app';   // نطاق وهمي لأسماء المستخدمين (لا تغيّره بعد البدء)
+const ADMIN_USER = 'admin';         // اسم مستخدم المشرف العام
+/* =========================================== */
+
+const DEMO = !firebaseConfig.apiKey;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const thisMonth = () => today().slice(0,7);
+const pct = (d,t) => t > 0 ? Math.round(d / t * 100) : 0;
+const cap = p => Math.min(100, p);
+const pCls = p => p >= 100 ? 'p-hi' : p >= 50 ? 'p-mid' : 'p-lo';
+const uid36 = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const monthName = m => { const [y,mo] = (m||'').split('-'); return (MONTHS[+mo-1]||'') + ' ' + (y||''); };
+const genPass = () => String(Math.floor(100000 + Math.random()*900000));
+
+function toast(msg, bad){ const t=$('#toast'); t.textContent=msg; t.className=bad?'bad':''; clearTimeout(t._h); t._h=setTimeout(()=>t.className='hidden',2800); }
+function openModal(html){ $('#modalBody').innerHTML = html; $('#modal').classList.remove('hidden'); }
+function closeModal(){ $('#modal').classList.add('hidden'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+function errMsg(e){
+  const c = (e && (e.code || e.message)) || '';
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)) return 'اسم المستخدم أو كلمة المرور غير صحيحة';
+  if (c === 'disabled') return 'هذا الحساب موقوف، راجع المشرف';
+  if (c === 'nouser') return 'الحساب غير مسجّل في النظام، راجع المشرف';
+  if (/email-already-in-use|taken/.test(c)) return 'اسم المستخدم مستخدم من قبل، اختر اسماً آخر';
+  if (/weak-password/.test(c)) return 'كلمة المرور قصيرة (6 أحرف على الأقل)';
+  if (/permission/.test(c)) return 'لا تملك صلاحية لهذا الإجراء';
+  if (/network/.test(c)) return 'تحقق من اتصال الإنترنت';
+  if (/too-many/.test(c)) return 'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة';
+  return 'حدث خطأ: ' + c;
+}
+
+/* ============ طبقة البيانات: Firebase ============ */
+function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+const FB = {
+  async init(){
+    const v='https://www.gstatic.com/firebasejs/10.12.2/';
+    await loadScript(v+'firebase-app-compat.js');
+    await loadScript(v+'firebase-auth-compat.js');
+    await loadScript(v+'firebase-firestore-compat.js');
+    firebase.initializeApp(firebaseConfig);
+    this.auth = firebase.auth(); this.db = firebase.firestore();
+  },
+  email(u){ return u.trim().toLowerCase() + '@' + DOMAIN; },
+  async session(user){
+    if (user.email === this.email(ADMIN_USER)) return { uid:user.uid, role:'admin', name:'المشرف العام' };
+    const d = await this.db.collection('users').doc(user.uid).get();
+    if (!d.exists){ await this.auth.signOut(); throw new Error('nouser'); }
+    const p = d.data();
+    if (p.active === false){ await this.auth.signOut(); throw new Error('disabled'); }
+    return { uid:user.uid, role:'daee', ...p };
+  },
+  async signIn(u,p){ const c = await this.auth.signInWithEmailAndPassword(this.email(u), p); return this.session(c.user); },
+  restore(){ return new Promise(res => { const un = this.auth.onAuthStateChanged(async u => { un(); if (!u) return res(null); try { res(await this.session(u)); } catch(e){ res(null); } }); }); },
+  signOut(){ return this.auth.signOut(); },
+  async getSettings(){ const d = await this.db.collection('settings').doc('main').get(); return d.exists ? d.data() : {}; },
+  saveSettings(s){ return this.db.collection('settings').doc('main').set(s, {merge:true}); },
+  async listTypes(){ const q = await this.db.collection('types').get(); return q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0)); },
+  async saveType(t){ const {id,...data} = t; if (id) await this.db.collection('types').doc(id).set(data,{merge:true}); else await this.db.collection('types').add(data); },
+  deleteType(id){ return this.db.collection('types').doc(id).delete(); },
+  async listDaees(){ const q = await this.db.collection('users').get(); return q.docs.map(d=>({uid:d.id,...d.data()})); },
+  async createDaee({name,username,password,phone,area}){
+    if (!this.sec) this.sec = firebase.initializeApp(firebaseConfig, 'secondary');
+    const c = await this.sec.auth().createUserWithEmailAndPassword(this.email(username), password);
+    const uid = c.user.uid; await this.sec.auth().signOut();
+    await this.db.collection('users').doc(uid).set({name,username,phone,area,active:true,createdAt:Date.now()});
+    await this.db.collection('creds').doc(uid).set({username,password});
+  },
+  updateDaee(uid,data){ return this.db.collection('users').doc(uid).set(data,{merge:true}); },
+  async getCreds(){ const q = await this.db.collection('creds').get(); const m={}; q.docs.forEach(d=>m[d.id]=d.data()); return m; },
+  async entriesForUser(uid){ const q = await this.db.collection('entries').where('uid','==',uid).get(); return q.docs.map(d=>({id:d.id,...d.data()})); },
+  async entriesForMonth(m){ const q = await this.db.collection('entries').where('month','==',m).get(); return q.docs.map(d=>({id:d.id,...d.data()})); },
+  async allEntries(){ const q = await this.db.collection('entries').get(); return q.docs.map(d=>({id:d.id,...d.data()})); },
+  addEntry(e){ return this.db.collection('entries').add(e); },
+  deleteEntry(id){ return this.db.collection('entries').doc(id).delete(); }
+};
+
+/* ============ طبقة البيانات: الوضع التجريبي ============ */
+const Demo = {
+  key:'dawah_demo_v1', mem:null, cur:null,
+  seed(){
+    const m = thisMonth(), n='أحمد محمد (تجريبي)';
+    return { settings:{},
+      users:[{uid:'u1',username:'ahmad',password:'123456',name:n,phone:'0590000000',area:'المنطقة الشمالية',active:true}],
+      types:[{id:'t1',name:'درس في المسجد',unit:'درس',target:8,order:1},{id:'t2',name:'جولة دعوية',unit:'جولة',target:4,order:2},{id:'t3',name:'زيارة دعوية',unit:'زيارة',target:6,order:3},{id:'t4',name:'خطبة جمعة',unit:'خطبة',target:4,order:4}],
+      entries:[{id:'e1',uid:'u1',name:n,typeId:'t1',typeName:'درس في المسجد',date:m+'-03',month:m,count:3,place:'مسجد الهدى',notes:'',createdAt:1},
+               {id:'e2',uid:'u1',name:n,typeId:'t2',typeName:'جولة دعوية',date:m+'-07',month:m,count:2,place:'حي النصر',notes:'',createdAt:2},
+               {id:'e3',uid:'u1',name:n,typeId:'t3',typeName:'زيارة دعوية',date:m+'-10',month:m,count:6,place:'',notes:'زيارة مرضى',createdAt:3}] };
+  },
+  load(){ if (this.mem) return this.mem; let d=null; try { d = JSON.parse(localStorage.getItem(this.key)); } catch(e){} this.mem = d || this.seed(); return this.mem; },
+  save(){ try { localStorage.setItem(this.key, JSON.stringify(this.mem)); } catch(e){} },
+  async init(){},
+  _s(s){ this.cur = s; try { sessionStorage.setItem('dawah_demo_s', JSON.stringify(s)); } catch(e){} return s; },
+  async signIn(u,p){
+    u = u.trim().toLowerCase();
+    if (u === ADMIN_USER && p === 'admin123') return this._s({uid:'admin',role:'admin',name:'المشرف العام'});
+    const x = this.load().users.find(x=>x.username===u && x.password===p);
+    if (!x) throw {code:'auth/invalid-credential'};
+    if (x.active === false) throw new Error('disabled');
+    const {password, ...rest} = x; return this._s({...rest, role:'daee'});
+  },
+  async restore(){ try { return JSON.parse(sessionStorage.getItem('dawah_demo_s')); } catch(e){ return this.cur; } },
+  async signOut(){ this.cur=null; try { sessionStorage.removeItem('dawah_demo_s'); } catch(e){} },
+  async getSettings(){ return {...this.load().settings}; },
+  async saveSettings(s){ Object.assign(this.load().settings, s); this.save(); },
+  async listTypes(){ return this.load().types.map(t=>({...t})).sort((a,b)=>(a.order||0)-(b.order||0)); },
+  async saveType(t){ const d=this.load(); if (t.id){ Object.assign(d.types.find(x=>x.id===t.id)||{}, t); } else d.types.push({...t,id:uid36()}); this.save(); },
+  async deleteType(id){ const d=this.load(); d.types = d.types.filter(x=>x.id!==id); this.save(); },
+  async listDaees(){ return this.load().users.map(({password,...r})=>({...r})); },
+  async createDaee(o){ const d=this.load(); if (o.username===ADMIN_USER || d.users.some(x=>x.username===o.username)) throw {code:'taken'}; d.users.push({...o,uid:uid36(),active:true,createdAt:Date.now()}); this.save(); },
+  async updateDaee(uid,data){ Object.assign(this.load().users.find(x=>x.uid===uid)||{}, data); this.save(); },
+  async getCreds(){ const m={}; this.load().users.forEach(x=>m[x.uid]={username:x.username,password:x.password}); return m; },
+  async entriesForUser(uid){ return this.load().entries.filter(e=>e.uid===uid).map(e=>({...e})); },
+  async entriesForMonth(m){ return this.load().entries.filter(e=>e.month===m).map(e=>({...e})); },
+  async allEntries(){ return this.load().entries.map(e=>({...e})); },
+  async addEntry(e){ this.load().entries.push({...e,id:uid36()}); this.save(); },
+  async deleteEntry(id){ const d=this.load(); d.entries = d.entries.filter(x=>x.id!==id); this.save(); }
+};
+
+const API = DEMO ? Demo : FB;
+const S = { session:null, settings:{}, types:[], month:thisMonth(), tab:'overview', daees:[], entries:[], filterD:'', filterT:'' };
+
+/* ============ عناصر مشتركة ============ */
+function logoHTML(){ return `<img class="logo" src="logo.png" alt="الشعار" onerror="this.outerHTML='<span class=&quot;logo-fb&quot;>د</span>'">`; }
+function applyTitle(){
+  const st = S.settings, title = st.title || 'الجولات الدعوية', dept = st.dept || 'قسم الدعوة والإرشاد';
+  const sub = dept + (st.directorate ? ' — ' + st.directorate : '');
+  document.title = title + ' — ' + dept;
+  document.querySelectorAll('.tTitle').forEach(x=>x.textContent=title);
+  document.querySelectorAll('.tSub').forEach(x=>x.textContent=sub);
+  document.querySelectorAll('.tDept').forEach(x=>x.textContent=dept);
+  document.querySelectorAll('.logoSlot').forEach(x=>x.innerHTML=logoHTML());
+}
+function typeName(e){ const t = S.types.find(t=>t.id===e.typeId); return t ? t.name : (e.typeName||''); }
+function progressFor(entries, types){
+  const sums = {}; entries.forEach(e => sums[e.typeId] = (sums[e.typeId]||0) + (+e.count||0));
+  const rows = types.map(t => { const done = sums[t.id]||0; return {t, done, p:pct(done, +t.target||0)}; });
+  const wt = rows.filter(r => +r.t.target > 0);
+  const overall = wt.length ? Math.round(wt.reduce((a,r)=>a+cap(r.p),0) / wt.length) : 0;
+  return {rows, overall};
+}
+function progHTML(pr){
+  if (!pr.rows.length) return '<p class="empty">لم يُضف المشرف أنواع الأنشطة بعد</p>';
+  return `<div class="prog-wrap"><div class="ring" style="--p:${pr.overall}"><div><b>${pr.overall}%</b><small>الإنجاز العام</small></div></div>
+  <div class="prog-cards">${pr.rows.map(r=>`<div class="pc ${r.p>=100?'done':''}"><div class="pc-h"><span>${esc(r.t.name)}</span><b>${r.p}%</b></div>
+  <div class="bar"><i style="width:${cap(r.p)}%"></i></div><small>${r.done} من ${+r.t.target||0} ${esc(r.t.unit||'')}</small></div>`).join('')}</div></div>`;
+}
+function entriesTable(list, o={}){
+  if (!list.length) return '<p class="empty">لا توجد أنشطة مسجّلة في هذا الشهر</p>';
+  list = [...list].sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.createdAt||0)-(a.createdAt||0));
+  return `<div class="tw"><table><thead><tr><th>التاريخ</th>${o.name?'<th>الداعية</th>':''}<th>النشاط</th><th>العدد</th><th>المكان</th><th>ملاحظات</th>${o.del?'<th></th>':''}</tr></thead><tbody>
+  ${list.map(e=>`<tr><td>${esc(e.date)}</td>${o.name?`<td>${esc(e.name)}</td>`:''}<td>${esc(typeName(e))}</td><td>${esc(e.count)}</td><td>${esc(e.place)}</td><td>${esc(e.notes)}</td>${o.del?`<td><button class="mini danger" data-act="delEntry" data-id="${e.id}">حذف</button></td>`:''}</tr>`).join('')}
+  </tbody></table></div>`;
+}
+function download(name, text, type){ const b = new Blob([text],{type}); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); }
+function siteLink(){ return S.settings.link || (location.origin + location.pathname); }
+
+/* ============ الدخول ============ */
+function showLogin(){
+  $('#hdr').classList.add('hidden');
+  $('#main').innerHTML = `<div class="card login"><span class="logoSlot"></span><h2 class="tTitle">الجولات الدعوية</h2><div class="tSub" style="color:var(--muted)">قسم الدعوة والإرشاد</div>
+  <form id="loginForm"><div><label>اسم المستخدم</label><input id="lu" autocomplete="username" dir="ltr" required></div>
+  <div><label>كلمة المرور</label><input id="lp" type="password" autocomplete="current-password" dir="ltr" required></div>
+  <div class="err" id="lerr"></div><button class="btn">دخول</button></form>
+  ${DEMO ? `<div class="note"><b>وضع تجريبي</b> (البيانات محفوظة على هذا الجهاز فقط)<br>المشرف: admin / admin123<br>داعية: ahmad / 123456</div>` : ''}</div>`;
+  applyTitle();
+  $('#loginForm').onsubmit = async ev => {
+    ev.preventDefault(); const b = ev.target.querySelector('button'); b.disabled = true; $('#lerr').textContent = '';
+    try { enter(await API.signIn($('#lu').value, $('#lp').value)); }
+    catch(e){ $('#lerr').textContent = errMsg(e); b.disabled = false; }
+  };
+}
+function enter(s){
+  S.session = s; $('#hdr').classList.remove('hidden');
+  $('#whoName').textContent = s.name; $('#whoRole').textContent = s.role==='admin' ? 'مدير النظام' : 'داعية';
+  applyTitle();
+  s.role === 'admin' ? renderAdmin() : renderDaee();
+}
+
+/* ============ صفحة الداعية ============ */
+async function renderDaee(){
+  const m = $('#main');
+  m.innerHTML = `<div class="toolbar"><h2>أهلاً، ${esc(S.session.name)}</h2><label>الشهر <input type="month" id="mPick" value="${S.month}"></label></div>
+  <section class="card"><h3>نسبة الإنجاز — <span id="mLbl"></span></h3><div id="dProg" class="loading">جارٍ التحميل…</div></section>
+  <section class="card"><h3>➕ تسجيل نشاط جديد</h3><form id="addForm" class="grid-form">
+    <div><label>نوع النشاط</label><select id="fType" required></select></div>
+    <div><label>التاريخ</label><input type="date" id="fDate" value="${today()}" required></div>
+    <div><label>العدد</label><input type="number" id="fCount" min="1" value="1" required></div>
+    <div><label>المكان / المسجد</label><input id="fPlace"></div>
+    <div class="full"><label>ملاحظات (اختياري)</label><input id="fNotes"></div>
+    <div><button class="btn">حفظ النشاط</button></div></form></section>
+  <section class="card"><h3>أنشطتي في هذا الشهر</h3><div id="dList"></div></section>`;
+  $('#mPick').onchange = e => { S.month = e.target.value || thisMonth(); loadDaee(); };
+  $('#addForm').onsubmit = async ev => {
+    ev.preventDefault(); const t = S.types.find(t=>t.id===$('#fType').value); if (!t) return toast('اختر نوع النشاط', 1);
+    const date = $('#fDate').value, btn = ev.target.querySelector('button'); btn.disabled = true;
+    try {
+      await API.addEntry({ uid:S.session.uid, name:S.session.name, typeId:t.id, typeName:t.name, date, month:date.slice(0,7),
+        count:Math.max(1, +$('#fCount').value||1), place:$('#fPlace').value.trim(), notes:$('#fNotes').value.trim(), createdAt:Date.now() });
+      toast('تم حفظ النشاط ✔'); $('#fCount').value = 1; $('#fPlace').value = ''; $('#fNotes').value = '';
+      if (date.slice(0,7) !== S.month){ S.month = date.slice(0,7); $('#mPick').value = S.month; }
+      loadDaee();
+    } catch(e){ toast(errMsg(e), 1); }
+    btn.disabled = false;
+  };
+  loadDaee();
+}
+async function loadDaee(){
+  try {
+    S.types = await API.listTypes();
+    const all = await API.entriesForUser(S.session.uid);
+    const mine = all.filter(e=>e.month===S.month);
+    $('#mLbl').textContent = monthName(S.month);
+    $('#fType').innerHTML = S.types.length ? S.types.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('') : '<option value="">لا توجد أنواع بعد</option>';
+    $('#dProg').className = ''; $('#dProg').innerHTML = progHTML(progressFor(mine, S.types));
+    $('#dList').innerHTML = entriesTable(mine, {del:true});
+  } catch(e){ toast(errMsg(e), 1); }
+}
+
+/* ============ لوحة المشرف ============ */
+const TABS = [['overview','نظرة عامة'],['log','سجل الأنشطة'],['daees','الدعاة'],['types','أنواع الأنشطة'],['settings','الإعدادات']];
+async function renderAdmin(){
+  $('#main').innerHTML = `<div class="tabs">${TABS.map(([k,v])=>`<button class="tab ${S.tab===k?'on':''}" data-act="tab" data-id="${k}">${v}</button>`).join('')}</div><div id="adm" class="loading">جارٍ التحميل…</div>`;
+  try {
+    [S.types, S.daees] = await Promise.all([API.listTypes(), API.listDaees()]);
+    if (S.tab==='overview' || S.tab==='log' || S.tab==='daees') S.entries = await API.entriesForMonth(S.month);
+    const a = $('#adm'); a.className = '';
+    ({overview:tabOverview, log:tabLog, daees:tabDaees, types:tabTypes, settings:tabSettings})[S.tab](a);
+  } catch(e){ $('#adm').innerHTML = `<p class="empty">${esc(errMsg(e))}</p>`; }
+}
+const monthBar = t => `<div class="toolbar"><h2>${t}</h2><label>الشهر <input type="month" value="${S.month}" data-act="month"></label></div>`;
+const activeDaees = () => S.daees.filter(d=>d.active!==false).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+
+function tabOverview(a){
+  const act = activeDaees();
+  const rows = act.map(d=>({d, pr:progressFor(S.entries.filter(e=>e.uid===d.uid), S.types)})).sort((x,y)=>y.pr.overall-x.pr.overall);
+  const avg = rows.length ? Math.round(rows.reduce((s,r)=>s+r.pr.overall,0)/rows.length) : 0;
+  const total = S.entries.reduce((s,e)=>s+(+e.count||0),0);
+  const sums = {}; S.entries.forEach(e=>sums[e.typeId]=(sums[e.typeId]||0)+(+e.count||0));
+  a.innerHTML = monthBar('نظرة عامة — ' + monthName(S.month)) + `
+  <div class="stats"><div class="stat"><b>${act.length}</b><span>داعية نشط</span></div><div class="stat"><b>${total}</b><span>مجموع الأنشطة المنجزة</span></div>
+  <div class="stat"><b>${S.entries.length}</b><span>عدد مرات التسجيل</span></div><div class="stat"><b>${avg}%</b><span>متوسط الإنجاز العام</span></div></div>
+  <section class="card"><h3>إنجاز القسم حسب النشاط</h3>${S.types.length ? `<div class="prog-cards">${S.types.map(t=>{const goal=(+t.target||0)*act.length, d=sums[t.id]||0, p=pct(d,goal);
+    return `<div class="pc ${p>=100?'done':''}"><div class="pc-h"><span>${esc(t.name)}</span><b>${p}%</b></div><div class="bar"><i style="width:${cap(p)}%"></i></div><small>${d} من ${goal} ${esc(t.unit||'')}</small></div>`;}).join('')}</div>` : '<p class="empty">أضف أنواع الأنشطة من تبويب «أنواع الأنشطة»</p>'}</section>
+  <section class="card"><h3>إنجاز كل داعية</h3>${rows.length ? `<div class="tw"><table><thead><tr><th>#</th><th>الداعية</th>${S.types.map(t=>`<th>${esc(t.name)}<br><small>الهدف ${+t.target||0}</small></th>`).join('')}<th>الإنجاز العام</th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr><td>${i+1}</td><td><span class="link" data-act="showDaee" data-id="${r.d.uid}">${esc(r.d.name)}</span><br><small>${esc(r.d.area||'')}</small></td>
+  ${r.pr.rows.map(x=>`<td>${x.done} <small class="${pCls(x.p)}">(${x.p}%)</small></td>`).join('')}
+  <td style="min-width:130px"><b class="${pCls(r.pr.overall)}">${r.pr.overall}%</b><div class="bar ${r.pr.overall>=100?'ok':''}"><i style="width:${r.pr.overall}%"></i></div></td></tr>`).join('')}
+  </tbody></table></div>` : '<p class="empty">لا يوجد دعاة بعد — أضفهم من تبويب «الدعاة»</p>'}</section>`;
+}
+function tabLog(a){
+  let list = S.entries;
+  if (S.filterD) list = list.filter(e=>e.uid===S.filterD);
+  if (S.filterT) list = list.filter(e=>e.typeId===S.filterT);
+  a.innerHTML = monthBar('سجل الأنشطة — ' + monthName(S.month)) + `<section class="card"><div class="grid-form" style="margin-bottom:14px">
+  <div><label>الداعية</label><select data-act="fD"><option value="">الجميع</option>${S.daees.map(d=>`<option value="${d.uid}" ${S.filterD===d.uid?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>
+  <div><label>النشاط</label><select data-act="fT"><option value="">الكل</option>${S.types.map(t=>`<option value="${t.id}" ${S.filterT===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
+  <div><button class="btn ghost" data-act="csv">تنزيل السجل (Excel)</button></div></div>${entriesTable(list,{name:true,del:true})}</section>`;
+  S._log = list;
+}
+function tabDaees(a){
+  const list = [...S.daees].sort((x,y)=>(x.name||'').localeCompare(y.name||'','ar'));
+  a.innerHTML = `<section class="card"><h3>➕ إضافة داعية</h3><form id="dForm" class="grid-form">
+  <div><label>الاسم الكامل</label><input id="nName" required></div>
+  <div><label>اسم المستخدم (إنجليزي)</label><input id="nUser" dir="ltr" required placeholder="ahmad.ali"></div>
+  <div><label>كلمة المرور</label><input id="nPass" dir="ltr" value="${genPass()}" required></div>
+  <div><label>رقم الجوال (واتساب)</label><input id="nPhone" dir="ltr" placeholder="059xxxxxxx"></div>
+  <div><label>المنطقة / المسجد</label><input id="nArea"></div>
+  <div><button class="btn">إضافة</button></div></form></section>
+  <section class="card"><h3>الدعاة (${list.length})</h3>${list.length ? `<div class="tw"><table><thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الجوال</th><th>المنطقة</th><th>إنجاز ${monthName(S.month)}</th><th>إجراءات</th></tr></thead><tbody>
+  ${list.map(d=>{const p=progressFor(S.entries.filter(e=>e.uid===d.uid),S.types).overall; return `<tr class="${d.active===false?'off':''}"><td>${esc(d.name)}${d.active===false?' <small>(موقوف)</small>':''}</td><td dir="ltr">${esc(d.username)}</td><td dir="ltr">${esc(d.phone||'')}</td><td>${esc(d.area||'')}</td><td class="${pCls(p)}">${p}%</td>
+  <td style="white-space:nowrap"><button class="mini wa" data-act="wa" data-id="${d.uid}">واتساب</button><button class="mini" data-act="copy" data-id="${d.uid}">نسخ بيانات الدخول</button><button class="mini" data-act="editDaee" data-id="${d.uid}">تعديل</button><button class="mini ${d.active===false?'':'danger'}" data-act="toggle" data-id="${d.uid}">${d.active===false?'تفعيل':'إيقاف'}</button></td></tr>`;}).join('')}
+  </tbody></table></div>` : '<p class="empty">لم تُضف أي داعية بعد</p>'}</section>`;
+  $('#dForm').onsubmit = async ev => {
+    ev.preventDefault(); const username = $('#nUser').value.trim().toLowerCase(), password = $('#nPass').value.trim();
+    if (!/^[a-z0-9._-]{3,30}$/.test(username) || username===ADMIN_USER) return toast('اسم المستخدم: حروف إنجليزية وأرقام فقط (3 أحرف فأكثر)', 1);
+    if (password.length < 6) return toast('كلمة المرور 6 أحرف على الأقل', 1);
+    const b = ev.target.querySelector('button'); b.disabled = true;
+    try { await API.createDaee({name:$('#nName').value.trim(), username, password, phone:$('#nPhone').value.trim(), area:$('#nArea').value.trim()}); toast('تمت إضافة الداعية ✔'); renderAdmin(); }
+    catch(e){ toast(errMsg(e), 1); b.disabled = false; }
+  };
+}
+function tabTypes(a){
+  a.innerHTML = `<section class="card"><h3>➕ إضافة نوع نشاط</h3><form id="tForm" class="grid-form">
+  <div><label>اسم النشاط</label><input id="tName" required placeholder="مثال: درس في المسجد"></div>
+  <div><label>الوحدة</label><input id="tUnit" placeholder="درس / جولة / زيارة"></div>
+  <div><label>الهدف الشهري لكل داعية</label><input id="tTarget" type="number" min="0" value="4" required></div>
+  <div><button class="btn">إضافة</button></div></form></section>
+  <section class="card"><h3>أنواع الأنشطة</h3><p style="color:var(--muted);font-size:13px;margin-top:-6px">نسبة الإنجاز = ما سجّله الداعية في الشهر ÷ الهدف الشهري</p>
+  ${S.types.length ? `<div class="tw"><table><thead><tr><th>اسم النشاط</th><th>الوحدة</th><th>الهدف الشهري</th><th></th></tr></thead><tbody>
+  ${S.types.map(t=>`<tr><td><input data-f="name" data-t="${t.id}" value="${esc(t.name)}"></td><td><input data-f="unit" data-t="${t.id}" value="${esc(t.unit||'')}"></td><td style="width:130px"><input type="number" min="0" data-f="target" data-t="${t.id}" value="${+t.target||0}"></td>
+  <td style="white-space:nowrap"><button class="mini" data-act="saveType" data-id="${t.id}">حفظ</button><button class="mini danger" data-act="delType" data-id="${t.id}">حذف</button></td></tr>`).join('')}
+  </tbody></table></div>` : '<p class="empty">لا توجد أنواع بعد</p>'}</section>`;
+  $('#tForm').onsubmit = async ev => {
+    ev.preventDefault();
+    try { await API.saveType({name:$('#tName').value.trim(), unit:$('#tUnit').value.trim(), target:Math.max(0,+$('#tTarget').value||0), order:S.types.length+1}); toast('تمت الإضافة ✔'); renderAdmin(); }
+    catch(e){ toast(errMsg(e), 1); }
+  };
+}
+function tabSettings(a){
+  const st = S.settings;
+  a.innerHTML = `<section class="card"><h3>بيانات الموقع</h3><form id="sForm" class="grid-form">
+  <div><label>عنوان الموقع</label><input id="sTitle" value="${esc(st.title||'الجولات الدعوية')}"></div>
+  <div><label>اسم القسم</label><input id="sDept" value="${esc(st.dept||'قسم الدعوة والإرشاد')}"></div>
+  <div><label>اسم المديرية</label><input id="sDir" value="${esc(st.directorate||'')}"></div>
+  <div class="full"><label>رابط الموقع (يُرسل للدعاة)</label><input id="sLink" dir="ltr" value="${esc(siteLink())}"></div>
+  <div><button class="btn">حفظ</button></div></form>
+  <p style="color:var(--muted);font-size:13px">الشعار: ارفع صورة باسم <b dir="ltr">logo.png</b> بجانب ملف الموقع وتظهر تلقائياً.</p></section>
+  <section class="card"><h3>نسخة احتياطية</h3><p style="color:var(--muted);font-size:14px">تنزيل كل البيانات (الدعاة، الأنشطة، الأنواع) في ملف واحد للاحتفاظ به.</p><button class="btn ghost" data-act="backup">تصدير كل البيانات</button></section>`;
+  $('#sForm').onsubmit = async ev => {
+    ev.preventDefault();
+    const s = {title:$('#sTitle').value.trim(), dept:$('#sDept').value.trim(), directorate:$('#sDir').value.trim(), link:$('#sLink').value.trim()};
+    try { await API.saveSettings(s); Object.assign(S.settings, s); applyTitle(); toast('تم الحفظ ✔'); } catch(e){ toast(errMsg(e), 1); }
+  };
+}
+
+/* ============ الأحداث ============ */
+document.addEventListener('change', e => {
+  const act = e.target.dataset && e.target.dataset.act;
+  if (act === 'month'){ S.month = e.target.value || thisMonth(); renderAdmin(); }
+  if (act === 'fD'){ S.filterD = e.target.value; tabLog($('#adm')); }
+  if (act === 'fT'){ S.filterT = e.target.value; tabLog($('#adm')); }
+});
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'INPUT' || el.tagName === 'SELECT') return;
+  const act = el.dataset.act, id = el.dataset.id;
+  try {
+    if (act === 'logout'){ await API.signOut(); S.session = null; showLogin(); }
+    else if (act === 'tab'){ S.tab = id; renderAdmin(); }
+    else if (act === 'close') closeModal();
+    else if (act === 'delEntry'){
+      if (!confirm('حذف هذا النشاط؟')) return;
+      await API.deleteEntry(id); toast('تم الحذف'); closeModal();
+      S.session.role === 'admin' ? renderAdmin() : loadDaee();
+    }
+    else if (act === 'showDaee'){
+      const d = S.daees.find(x=>x.uid===id), list = S.entries.filter(x=>x.uid===id);
+      openModal(`<div class="toolbar"><h2>${esc(d.name)}</h2><button class="mini" data-act="close">إغلاق ✕</button></div><p style="color:var(--muted);margin-top:-8px">${monthName(S.month)}</p>${progHTML(progressFor(list,S.types))}<h3 style="margin-top:18px">تفاصيل الأنشطة</h3>${entriesTable(list,{del:true})}`);
+    }
+    else if (act === 'wa' || act === 'copy'){
+      const d = S.daees.find(x=>x.uid===id), c = (await API.getCreds())[id] || {username:d.username,password:'(غير محفوظة)'};
+      const msg = `السلام عليكم ورحمة الله\nأخي الداعية ${d.name}\nرابط منصة ${S.settings.title||'الجولات الدعوية'}:\n${siteLink()}\nاسم المستخدم: ${c.username}\nكلمة المرور: ${c.password}`;
+      if (act === 'copy'){ try { await navigator.clipboard.writeText(msg); toast('تم النسخ ✔'); } catch(err){ prompt('انسخ النص:', msg); } }
+      else { let ph = String(d.phone||'').replace(/\D/g,''); if (ph.startsWith('0')) ph = '970' + ph.slice(1); window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(msg), '_blank'); }
+    }
+    else if (act === 'toggle'){
+      const d = S.daees.find(x=>x.uid===id), on = d.active === false;
+      if (!on && !confirm('إيقاف حساب ' + d.name + '؟ لن يستطيع الدخول.')) return;
+      await API.updateDaee(id, {active:on}); toast(on ? 'تم التفعيل' : 'تم الإيقاف'); renderAdmin();
+    }
+    else if (act === 'editDaee'){
+      const d = S.daees.find(x=>x.uid===id);
+      openModal(`<div class="toolbar"><h2>تعديل بيانات الداعية</h2><button class="mini" data-act="close">إغلاق ✕</button></div><form id="eForm" class="grid-form">
+      <div><label>الاسم</label><input id="eName" value="${esc(d.name)}" required></div><div><label>الجوال</label><input id="ePhone" dir="ltr" value="${esc(d.phone||'')}"></div>
+      <div><label>المنطقة / المسجد</label><input id="eArea" value="${esc(d.area||'')}"></div><div><button class="btn">حفظ</button></div></form>`);
+      $('#eForm').onsubmit = async ev => { ev.preventDefault(); try { await API.updateDaee(id,{name:$('#eName').value.trim(),phone:$('#ePhone').value.trim(),area:$('#eArea').value.trim()}); closeModal(); toast('تم الحفظ ✔'); renderAdmin(); } catch(err){ toast(errMsg(err),1); } };
+    }
+    else if (act === 'saveType'){
+      const g = f => document.querySelector(`[data-f="${f}"][data-t="${id}"]`).value;
+      await API.saveType({id, name:g('name').trim(), unit:g('unit').trim(), target:Math.max(0,+g('target')||0)}); toast('تم الحفظ ✔'); renderAdmin();
+    }
+    else if (act === 'delType'){
+      if (!confirm('حذف هذا النوع؟ الأنشطة المسجلة سابقاً تبقى في السجل.')) return;
+      await API.deleteType(id); toast('تم الحذف'); renderAdmin();
+    }
+    else if (act === 'csv'){
+      const rows = [['التاريخ','الداعية','النشاط','العدد','المكان','ملاحظات']].concat((S._log||[]).map(e=>[e.date,e.name,typeName(e),e.count,e.place,e.notes]));
+      download('سجل-الأنشطة-' + S.month + '.csv', '\ufeff' + rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'), 'text/csv;charset=utf-8');
+    }
+    else if (act === 'backup'){
+      const [types, daees, entries] = await Promise.all([API.listTypes(), API.listDaees(), API.allEntries()]);
+      download('نسخة-احتياطية-' + today() + '.json', JSON.stringify({exportedAt:new Date().toISOString(), settings:S.settings, types, daees, entries}, null, 2), 'application/json');
+    }
+  } catch(err){ toast(errMsg(err), 1); }
+});
+
+/* ============ التشغيل ============ */
+(async function boot(){
+  $('#yr').textContent = new Date().getFullYear();
+  try { await API.init(); } catch(e){ $('#main').innerHTML = '<p class="empty">تعذّر الاتصال، تحقق من الإنترنت ثم حدّث الصفحة</p>'; return; }
+  S.settings = await API.getSettings().catch(()=>({}));
+  applyTitle();
+  const s = await API.restore().catch(()=>null);
+  s ? enter(s) : showLogin();
+})();
+</script>
+</body>
+</html>
