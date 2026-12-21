@@ -40,6 +40,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--honey-l);border-
 label{font-size:13px;color:var(--muted);display:block}
 .grid-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
 .grid-form .full{grid-column:1/-1}
+.row3,.row2{display:grid;gap:12px;align-items:end}.row3{grid-template-columns:1fr 1fr 2fr}.row2{grid-template-columns:1fr 1fr;margin-top:12px}
+@media(max-width:600px){.row3{grid-template-columns:1fr 1fr}.row3>div:last-child{grid-column:1/-1}}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .toolbar input[type=month]{width:auto}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
@@ -304,7 +306,7 @@ function reportHTML(e){
   const box = (t,arr,c) => `<div class="rb ${c}"><b>${t} (${(arr||[]).length})</b>${(arr||[]).length?`<ul>${arr.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'<p>لا أسماء</p>'}</div>`;
   const st = S.settings;
   return `<div class="report"><div class="rh"><b>${esc(st.directorate||'مديرية أوقاف غزة')}</b><div>${esc(st.dept||'قسم الدعوة والإرشاد')}</div><div class="rl">تقرير جولة دعوية</div><h2>${esc(e.title||'جولة دعوية')}</h2></div>
-  <table class="rt">  <tr><th>التاريخ</th><td>${esc(e.date)}</td><th>الوقت</th><td dir="ltr">${esc(e.time||'')}</td></tr>
+  <table class="rt">  <tr><th>اليوم والتاريخ</th><td>${dayName(e.date)} ${esc(e.date)}</td><th>الوقت</th><td dir="ltr">${esc(e.time||'')}</td></tr>
   <tr><th>المنطقة</th><td>${esc(e.area||'')}</td><th>المشرف</th><td>${esc(e.name)}</td></tr>
   <tr><th>المكان</th><td>${esc(e.placeType||'')} ${e.place?'— '+esc(e.place):''}</td><th>الفئة المستهدفة</th><td>${esc(e.category||'')}</td></tr></table>
   <div class="rbs">${box('حاضر',e.present,'p')}${box('غائب بدون عذر',e.absentU,'u')}${box('غائب بعذر',e.absentE,'x')}</div>
@@ -317,6 +319,8 @@ function printEntries(list){
 }
 const REPORT_CSS = `.report{color:#4A3117;font-size:14px}.rh{text-align:center;border-top:4px solid #C98A1E;border-bottom:1px solid #EBDDC2;padding:10px;margin-bottom:10px}.rh b{font-size:17px}.rl{font-size:12px;color:#9A6414;margin-top:6px}.rh h2{margin:2px 0 0;font-size:19px}.rt{width:100%;border-collapse:collapse;margin-bottom:10px}.rt th,.rt td{border:1px solid #EBDDC2;padding:6px 8px;text-align:right}.rt th{background:#FFF4DC;width:16%;font-weight:500}.rbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rb{border:1px solid #EBDDC2;border-radius:8px;padding:6px 8px}.rb ul{margin:4px 0 0;padding-inline-start:18px}.rb p{margin:4px 0 0;color:#8A7356}.rb.p b{color:#3E8E5A}.rb.u b{color:#C2503D}.rb.x b{color:#9A6414}@media(max-width:600px){.rbs{grid-template-columns:1fr}}`;
 function download(name, text, type){ const b = new Blob([text],{type}); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); }
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function dayName(d){ const x=new Date((d||'')+'T00:00:00'); return isNaN(x)?'':DAYS[x.getDay()]; }
 function placesList(){ return (S.settings.places && S.settings.places.length) ? S.settings.places : DEFAULT_PLACES; }
 function siteLink(){ return S.settings.link || (location.origin + location.pathname); }
 
@@ -374,19 +378,21 @@ async function renderDaee(){
   S.marks = new Map((S.session.staff||[]).map(n=>[n,'p']));
   m.innerHTML = `${S.session.preview?`<div class="pv"><span>👁 معاينة: هذه صفحة مشرف منطقة <b>${esc(S.session.area||'')}</b> كما يراها هو. الحفظ معطّل في المعاينة.</span><button class="btn" data-act="endPreview">رجوع للوحة التحكم</button></div>`:''}<div class="toolbar"><h2>أهلاً، ${esc(S.session.name)}${S.session.area?` <small style="color:var(--muted);font-size:14px">— منطقة ${esc(S.session.area)}</small>`:''}</h2><label>الشهر <input type="month" id="mPick" value="${S.month}"></label></div>
   <section class="card"><h3>نسبة الإنجاز — <span id="mLbl"></span></h3><div id="dProg" class="loading">جارٍ التحميل…</div></section>
-  <section class="card"><h3>➕ تسجيل جولة</h3><form id="addForm"><div class="grid-form">
-    <div><label>التاريخ</label><input type="date" id="fDate" value="${today()}" required></div>
+  <section class="card"><h3>➕ تسجيل جولة</h3><form id="addForm"><div class="row3">
+    <div><label>اليوم والتاريخ — <b id="fDay" style="color:var(--honey-d)">${dayName(today())}</b></label><input type="date" id="fDate" value="${today()}" required></div>
     <div><label>الوقت</label><input type="time" id="fTime" value="${nowT}"></div>
-    <div class="full"><label>عنوان الجولة</label><input id="fTitle" required placeholder="مثال: جولة إيمانية في سوق فراس"></div>
-    <div><label>مكان الجولة</label><select id="fPlaceT">${placesList().map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>
-    <div><label>المكان بالتحديد</label><input id="fPlace" placeholder="اسم السوق / المخيم / المركز"></div>
     <div><label>الفئة المستهدفة</label><input id="fCat" placeholder="مثال: أصحاب المحلات والمتسوقون"></div></div>
+    <div class="row2">
+    <div><label>مكان الجولة</label><select id="fPlaceT">${placesList().map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>
+    <div><label>المكان بالتحديد</label><input id="fPlace" placeholder="اسم السوق / المخيم / المركز"></div></div>
+    <div style="margin-top:12px"><label>عنوان الجولة</label><input id="fTitle" required placeholder="مثال: جولة إيمانية في سوق فراس"></div>
     <h3 style="margin:16px 0 8px">الحضور والغياب</h3><div class="cnt" id="cnt"></div><div id="attList"></div>
     <div style="display:flex;gap:8px;margin:6px 0 12px"><input id="newName" placeholder="إضافة اسم واعظ جديد لمنطقتك"><button type="button" class="btn ghost" data-act="addName" style="white-space:nowrap">إضافة</button></div>
     <label>ملاحظات (اختياري)</label><textarea id="fNotes" rows="3"></textarea>
     <div style="margin-top:12px"><button class="btn">حفظ الجولة</button></div></form></section>
   <section class="card"><h3>جولاتي في هذا الشهر</h3><div id="dList"></div></section>`;
   drawAtt();
+  $('#fDate').onchange = e => { $('#fDay').textContent = dayName(e.target.value); };
   $('#mPick').onchange = e => { S.month = e.target.value || thisMonth(); loadDaee(); };
   $('#addForm').onsubmit = async ev => {
     ev.preventDefault(); if (S.session.preview) return toast('هذه معاينة فقط — الحفظ متاح للمشرف نفسه', 1);
