@@ -317,6 +317,17 @@ function printEntries(list){
   w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير جولة دعوية</title><style>${REPORT_CSS} body{font-family:Tahoma,Arial,sans-serif;margin:20px} .report+.report{page-break-before:always} @media print{button{display:none}}</style></head><body><button onclick="print()" style="padding:10px 18px;margin-bottom:12px">طباعة / حفظ PDF</button>${list.map(reportHTML).join('')}</body></html>`);
   w.document.close();
 }
+const BK_CSS = `body{font-family:Tahoma,Arial,sans-serif;color:#4A3117;direction:rtl;font-size:12pt}h1{text-align:center;font-size:18pt;margin:4px 0}h2{font-size:14pt;color:#9A6414;border-bottom:2px solid #C98A1E;padding-bottom:3px;margin-top:22px}h3{font-size:12pt;margin:14px 0 4px}.c{text-align:center;color:#8A7356}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #D9C7A5;padding:4px 6px;text-align:right;vertical-align:top;font-size:10.5pt}th{background:#FFF4DC}.tour{page-break-inside:avoid;margin-bottom:12px}`;
+function backupHTML(daees, entries){
+  const st = S.settings, zs = [...daees].sort((a,b)=>(a.area||'').localeCompare(b.area||'','ar'));
+  const es = [...entries].sort((a,b)=>(a.date||'').localeCompare(b.date||'') || (a.createdAt||0)-(b.createdAt||0));
+  const cnt = uid => es.filter(e=>e.uid===uid).length, j = a => esc((a||[]).join('، ')) || '—';
+  let h = `<p class="c"><b>${esc(st.directorate||'مديرية أوقاف غزة')}</b> — ${esc(st.dept||'قسم الدعوة والإرشاد')}</p><h1>نسخة احتياطية — ${esc(st.title||'الجولات الدعوية')}</h1><p class="c">تاريخ التنزيل: ${dayName(today())} ${today()} · عدد المناطق: ${zs.length} · عدد الجولات: ${es.length}</p>`;
+  h += `<h2>أولاً: المناطق ومشرفوها</h2><table><tr><th>#</th><th>المنطقة</th><th>المشرف</th><th>اسم المستخدم</th><th>الجوال</th><th>عدد الوعّاظ</th><th>عدد الجولات</th><th>الحالة</th></tr>${zs.map((d,i)=>`<tr><td>${i+1}</td><td>${esc(d.area||'')}</td><td>${esc(d.name)}</td><td>${esc(d.username)}</td><td>${esc(d.phone||'')}</td><td>${(d.staff||[]).length}</td><td>${cnt(d.uid)}</td><td>${d.active===false?'موقوف':'نشط'}</td></tr>`).join('')}</table>`;
+  h += `<h2>ثانياً: أسماء الوعّاظ في كل منطقة</h2>${zs.map(d=>`<h3>منطقة ${esc(d.area||'')} (${(d.staff||[]).length})</h3><table><tr>${(d.staff||[]).map((n,i)=>`${i&&i%3===0?'</tr><tr>':''}<td>${i+1}. ${esc(n)}</td>`).join('') || '<td>لا أسماء</td>'}</tr></table>`).join('')}`;
+  h += `<h2>ثالثاً: الجولات المسجّلة</h2>${es.length ? es.map((e,i)=>`<div class="tour"><table><tr><th style="width:18%">${i+1}. عنوان الجولة</th><td colspan="3"><b>${esc(e.title||'جولة دعوية')}</b></td></tr><tr><th>اليوم والتاريخ</th><td>${dayName(e.date)} ${esc(e.date)} ${e.time?'— '+esc(e.time):''}</td><th style="width:16%">المنطقة / المشرف</th><td>${esc(e.area||'')} — ${esc(e.name)}</td></tr><tr><th>المكان</th><td>${esc(e.placeType||'')}${e.place?' — '+esc(e.place):''}</td><th>الفئة المستهدفة</th><td>${esc(e.category||'')}</td></tr><tr><th>حاضر (${(e.present||[]).length})</th><td colspan="3">${j(e.present)}</td></tr><tr><th>غائب بدون عذر (${(e.absentU||[]).length})</th><td colspan="3">${j(e.absentU)}</td></tr><tr><th>غائب بعذر (${(e.absentE||[]).length})</th><td colspan="3">${j(e.absentE)}</td></tr>${e.notes?`<tr><th>ملاحظات</th><td colspan="3">${esc(e.notes)}</td></tr>`:''}</table></div>`).join('') : '<p>لا توجد جولات مسجّلة بعد.</p>'}`;
+  return h + `<p class="c" style="margin-top:20px;font-size:10pt">جميع الحقوق محفوظة — إعداد أ. أنس حسام عكيلة</p>`;
+}
 const REPORT_CSS = `.report{color:#4A3117;font-size:14px}.rh{text-align:center;border-top:4px solid #C98A1E;border-bottom:1px solid #EBDDC2;padding:10px;margin-bottom:10px}.rh b{font-size:17px}.rl{font-size:12px;color:#9A6414;margin-top:6px}.rh h2{margin:2px 0 0;font-size:19px}.rt{width:100%;border-collapse:collapse;margin-bottom:10px}.rt th,.rt td{border:1px solid #EBDDC2;padding:6px 8px;text-align:right}.rt th{background:#FFF4DC;width:16%;font-weight:500}.rbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rb{border:1px solid #EBDDC2;border-radius:8px;padding:6px 8px}.rb ul{margin:4px 0 0;padding-inline-start:18px}.rb p{margin:4px 0 0;color:#8A7356}.rb.p b{color:#3E8E5A}.rb.u b{color:#C2503D}.rb.x b{color:#9A6414}@media(max-width:600px){.rbs{grid-template-columns:1fr}}`;
 function download(name, text, type){ const b = new Blob([text],{type}); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); }
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -546,7 +557,7 @@ function tabSettings(a){
   <div class="full"><label>أماكن الجولات (مكان في كل سطر)</label><textarea id="sPlaces" rows="6">${esc(placesList().join('\n'))}</textarea></div>
   <div><button class="btn">حفظ</button></div></form>
   <p style="color:var(--muted);font-size:13px">الشعار: ارفع صورة باسم <b dir="ltr">logo.png</b> بجانب ملف الموقع وتظهر تلقائياً.</p></section>
-  <section class="card"><h3>نسخة احتياطية</h3><p style="color:var(--muted);font-size:14px">تنزيل كل البيانات (الدعاة، الأنشطة، الأنواع) في ملف واحد للاحتفاظ به.</p><button class="btn ghost" data-act="backup">تصدير كل البيانات</button></section>`;
+  <section class="card"><h3>نسخة احتياطية</h3><p style="color:var(--muted);font-size:14px">تنزيل كل البيانات (المناطق ومشرفوها، وأسماء الوعّاظ، وكل الجولات بحضورها وغيابها) في ملف واحد للاحتفاظ به.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="backupWord">📄 تنزيل ملف Word</button><button class="btn" data-act="backupPdf">📕 حفظ ملف PDF</button><button class="btn ghost" data-act="backup">ملف بيانات للاسترجاع</button></div><p style="color:var(--muted);font-size:12px;margin-bottom:0">«ملف بيانات للاسترجاع» للحفظ التقني فقط، ولا يُقرأ مثل Word وPDF.</p></section>`;
   $('#sForm').onsubmit = async ev => {
     ev.preventDefault();
     const s = {title:$('#sTitle').value.trim(), dept:$('#sDept').value.trim(), directorate:$('#sDir').value.trim(), link:$('#sLink').value.trim(), target:Math.max(1,+$('#sTarget').value||4), places:$('#sPlaces').value.split('\n').map(x=>x.trim()).filter(Boolean)};
@@ -670,8 +681,23 @@ document.addEventListener('click', async e => {
       const rows = [['التاريخ','الوقت','المنطقة','المشرف','عنوان الجولة','مكان الجولة','المكان بالتحديد','الفئة المستهدفة','عدد الحضور','الحاضرون','غائب بدون عذر','غائب بعذر','ملاحظات']].concat((S._log||[]).map(e=>[e.date,e.time,e.area,e.name,e.title,e.placeType,e.place,e.category,(e.present||[]).length,(e.present||[]).join('، '),(e.absentU||[]).join('، '),(e.absentE||[]).join('، '),e.notes]));
       download('سجل-الجولات-' + S.month + '.csv', '\ufeff' + rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'), 'text/csv;charset=utf-8');
     }
+    else if (act === 'backupWord' || act === 'backupPdf'){
+      el.disabled = true;
+      try {
+        const [daees, entries] = await Promise.all([API.listDaees(), API.allEntries()]);
+        const html = backupHTML(daees, entries);
+        if (act === 'backupWord'){
+          const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="ar" dir="rtl"><head><meta charset="utf-8"><title>نسخة احتياطية</title><style>${BK_CSS}</style></head><body dir="rtl">${html}</body></html>`;
+          download('نسخة-احتياطية-الجولات-الدعوية-' + today() + '.doc', '\ufeff' + doc, 'application/msword');
+        } else {
+          const w = window.open('', '_blank'); if (!w) return toast('اسمح بالنوافذ المنبثقة', 1);
+          w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>نسخة احتياطية — الجولات الدعوية ${today()}</title><style>${BK_CSS} @media print{.np{display:none}}</style></head><body><div class="np" style="text-align:center;margin:10px"><button onclick="print()" style="padding:10px 20px;font-size:15px">حفظ PDF / طباعة</button><p style="color:#8A7356;font-size:13px">في نافذة الطباعة اختر «حفظ بتنسيق PDF»</p></div>${html}</body></html>`);
+          w.document.close(); setTimeout(()=>{ try { w.print(); } catch(e){} }, 600);
+        }
+      } finally { el.disabled = false; }
+    }
     else if (act === 'backup'){
-      const [types, daees, entries] = await Promise.all([API.listTypes(), API.listDaees(), API.allEntries()]);
+      const [daees, entries] = await Promise.all([API.listDaees(), API.allEntries()]); const types = [];
       download('نسخة-احتياطية-' + today() + '.json', JSON.stringify({exportedAt:new Date().toISOString(), settings:S.settings, types, daees, entries}, null, 2), 'application/json');
     }
   } catch(err){ toast(errMsg(err), 1); }
