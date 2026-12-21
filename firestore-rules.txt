@@ -39,6 +39,12 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    match /photos/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isAdmin() || (isActiveDaee() && request.resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin() || (isActiveDaee() && resource.data.uid == request.auth.uid);
+    }
+
     match /entries/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if isAdmin() || (isActiveDaee() && request.resource.data.uid == request.auth.uid);
