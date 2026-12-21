@@ -275,16 +275,17 @@ function applyTitle(){
   document.querySelectorAll('.tDept').forEach(x=>x.textContent=dept);
   document.querySelectorAll('.logoSlot').forEach(x=>x.innerHTML=logoHTML());
 }
-function typeName(e){ const t = S.types.find(t=>t.id===e.typeId); return t ? t.name : (e.typeName||''); }
+function tourTypes(){ return [{id:'tour', name:'الجولات الدعوية', unit:'جولة', target:+(S.settings.target)||4}]; }
+function typeName(e){ return 'جولة دعوية'; }
 function progressFor(entries, types){
-  const sums = {}; entries.forEach(e => sums[e.typeId] = (sums[e.typeId]||0) + (+e.count||0));
+  const sums = {tour:0}; entries.forEach(e => sums.tour += (+e.count||1));
   const rows = types.map(t => { const done = sums[t.id]||0; return {t, done, p:pct(done, +t.target||0)}; });
   const wt = rows.filter(r => +r.t.target > 0);
   const overall = wt.length ? Math.round(wt.reduce((a,r)=>a+cap(r.p),0) / wt.length) : 0;
   return {rows, overall};
 }
 function progHTML(pr){
-  if (!pr.rows.length) return '<p class="empty">لم يُضف المشرف أنواع الأنشطة بعد</p>';
+  if (!pr.rows.length) return '<p class="empty">—</p>';
   return `<div class="prog-wrap"><div class="ring" style="--p:${pr.overall}"><div><b>${pr.overall}%</b><small>الإنجاز العام</small></div></div>
   <div class="prog-cards">${pr.rows.map(r=>`<div class="pc ${r.p>=100?'done':''}"><div class="pc-h"><span>${esc(r.t.name)}</span><b>${r.p}%</b></div>
   <div class="bar"><i style="width:${cap(r.p)}%"></i></div><small>${r.done} من ${+r.t.target||0} ${esc(r.t.unit||'')}</small></div>`).join('')}</div></div>`;
@@ -294,17 +295,16 @@ function entriesTable(list, o={}){
   if (!list.length) return '<p class="empty">لا توجد جولات مسجّلة في هذا الشهر</p>';
   list = [...list].sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.createdAt||0)-(a.createdAt||0));
   S._shown = list;
-  return `<div class="tw"><table><thead><tr><th>التاريخ</th>${o.name?'<th>المنطقة</th>':''}<th>النشاط</th><th>عنوان الجولة</th><th>المكان</th><th>الحضور</th><th></th></tr></thead><tbody>
-  ${list.map(e=>`<tr><td>${esc(e.date)}<br><small dir="ltr">${esc(e.time||'')}</small></td>${o.name?`<td>${esc(e.area||'')}<br><small>${esc(e.name)}</small></td>`:''}<td>${esc(typeName(e))}${+e.count>1?` <small>(${esc(e.count)})</small>`:''}</td><td>${esc(e.title||e.notes||'')}</td><td>${esc(e.placeType||'')}${e.place?`<br><small>${esc(e.place)}</small>`:''}</td><td>${att(e)}</td>
+  return `<div class="tw"><table><thead><tr><th>التاريخ</th>${o.name?'<th>المنطقة</th>':''}<th>عنوان الجولة</th><th>المكان</th><th>الحضور</th><th></th></tr></thead><tbody>
+  ${list.map(e=>`<tr><td>${esc(e.date)}<br><small dir="ltr">${esc(e.time||'')}</small></td>${o.name?`<td>${esc(e.area||'')}<br><small>${esc(e.name)}</small></td>`:''}<td>${esc(e.title||e.notes||'')}</td><td>${esc(e.placeType||'')}${e.place?`<br><small>${esc(e.place)}</small>`:''}</td><td>${att(e)}</td>
   <td style="white-space:nowrap"><button class="mini" data-act="viewEntry" data-id="${e.id}">عرض</button>${o.del?`<button class="mini danger" data-act="delEntry" data-id="${e.id}">حذف</button>`:''}</td></tr>`).join('')}
   </tbody></table></div>`;
 }
 function reportHTML(e){
   const box = (t,arr,c) => `<div class="rb ${c}"><b>${t} (${(arr||[]).length})</b>${(arr||[]).length?`<ul>${arr.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'<p>لا أسماء</p>'}</div>`;
   const st = S.settings;
-  return `<div class="report"><div class="rh"><b>${esc(st.directorate||'مديرية أوقاف غزة')}</b><div>${esc(st.dept||'قسم الدعوة والإرشاد')}</div><div class="rl">تقرير جولة دعوية</div><h2>${esc(e.title||typeName(e))}</h2></div>
-  <table class="rt"><tr><th>النشاط</th><td>${esc(typeName(e))}</td><th>العدد</th><td>${esc(e.count)}</td></tr>
-  <tr><th>التاريخ</th><td>${esc(e.date)}</td><th>الوقت</th><td dir="ltr">${esc(e.time||'')}</td></tr>
+  return `<div class="report"><div class="rh"><b>${esc(st.directorate||'مديرية أوقاف غزة')}</b><div>${esc(st.dept||'قسم الدعوة والإرشاد')}</div><div class="rl">تقرير جولة دعوية</div><h2>${esc(e.title||'جولة دعوية')}</h2></div>
+  <table class="rt">  <tr><th>التاريخ</th><td>${esc(e.date)}</td><th>الوقت</th><td dir="ltr">${esc(e.time||'')}</td></tr>
   <tr><th>المنطقة</th><td>${esc(e.area||'')}</td><th>المشرف</th><td>${esc(e.name)}</td></tr>
   <tr><th>المكان</th><td>${esc(e.placeType||'')} ${e.place?'— '+esc(e.place):''}</td><th>الفئة المستهدفة</th><td>${esc(e.category||'')}</td></tr></table>
   <div class="rbs">${box('حاضر',e.present,'p')}${box('غائب بدون عذر',e.absentU,'u')}${box('غائب بعذر',e.absentE,'x')}</div>
@@ -330,17 +330,16 @@ function helpHTML(){
     <li><b>نظرة عامة:</b> نسبة إنجاز كل منطقة في الشهر، ومجموع الأنشطة والحضور.</li>
     <li><b>سجل الجولات:</b> كل جولة سجّلها المشرفون، مع الحضور والغياب. تقدر تفتحها وتطبعها، أو تنزّل الشهر كاملاً Excel.</li>
     <li><b>المناطق:</b> تضيف منطقة ومشرفها، وتعدّل أسماء الوعّاظ من زر «الوعّاظ»، وترسل لكل مشرف بيانات دخوله على واتساب.</li>
-    <li><b>أنواع الأنشطة:</b> تحدّد الأنشطة والهدف الشهري لكل منطقة، ومنها تُحسب النسب.</li>
     ${S.session&&S.session.owner?'<li><b>المشرفون:</b> تضيف «مشرف الجولات» بنفس صلاحياتك، وتوقفه متى شئت.</li>':''}
-    <li><b>الإعدادات:</b> اسم المديرية، وقائمة أماكن الجولات، ونسخة احتياطية.</li>
+    <li><b>الإعدادات:</b> عدد الجولات المطلوبة شهرياً من كل منطقة (ومنه تُحسب النسب)، واسم المديرية، وأماكن الجولات، ونسخة احتياطية.</li>
     <li><b>معاينة صفحة مشرف:</b> تختار منطقة فترى صفحتها كما يراها مشرفها.</li>
     <li><b>إرسال الرابط:</b> ترسل رابط الموقع على واتساب أو تنسخه.</li></ul>`;
   const daee = `<h3>دورك: مشرف منطقة</h3><ul>
-    <li>بعد كل جولة اضغط «تسجيل جولة / نشاط»: اختر نوع النشاط، واكتب العنوان والمكان والفئة المستهدفة.</li>
+    <li>بعد كل جولة سجّلها من «تسجيل جولة»: اكتب العنوان والمكان والفئة المستهدفة.</li>
     <li>أسماء وعّاظ منطقتك تظهر كلها «حاضر»؛ غيّر من غاب إلى «غائب بدون عذر» أو «غائب بعذر».</li>
     <li>إن كان عندك واعظ غير موجود في القائمة، أضف اسمه من خانة «إضافة اسم واعظ جديد».</li>
     <li>اضغط «حفظ الجولة»، وتظهر في «جولاتي في هذا الشهر»، ومنها تفتحها وتطبعها PDF.</li>
-    <li>نسبة الإنجاز في الأعلى تبيّن كم أنجزت من الهدف الشهري لكل نشاط.</li></ul>`;
+    <li>نسبة الإنجاز في الأعلى تبيّن كم أنجزت من عدد الجولات المطلوب منك في الشهر.</li></ul>`;
   const roles = `<h3>أدوار الموقع</h3><ul><li><b>مدير النظام:</b> صاحب الموقع، يرى كل شيء ويضيف المشرفين.</li><li><b>مشرف الجولات:</b> يتابع جميع المناطق ويديرها مثل المدير.</li><li><b>مشرف المنطقة:</b> يسجّل جولات منطقته وحضور وعّاظها.</li></ul>`;
   const guest = `<h3>الدخول</h3><ul><li>ادخل باسم المستخدم وكلمة المرور التي وصلتك من المشرف العام.</li><li>إن نسيت كلمة المرور، تواصل مع المشرف العام ليرسلها لك.</li></ul>`;
   return `<div class="toolbar"><h2>كيف أستخدم الموقع؟</h2><button class="mini" data-act="close">إغلاق ✕</button></div><div class="help">${r==='admin'?admin:r==='daee'?daee:guest}${roles}</div>`;
@@ -375,11 +374,9 @@ async function renderDaee(){
   S.marks = new Map((S.session.staff||[]).map(n=>[n,'p']));
   m.innerHTML = `${S.session.preview?`<div class="pv"><span>👁 معاينة: هذه صفحة مشرف منطقة <b>${esc(S.session.area||'')}</b> كما يراها هو. الحفظ معطّل في المعاينة.</span><button class="btn" data-act="endPreview">رجوع للوحة التحكم</button></div>`:''}<div class="toolbar"><h2>أهلاً، ${esc(S.session.name)}${S.session.area?` <small style="color:var(--muted);font-size:14px">— منطقة ${esc(S.session.area)}</small>`:''}</h2><label>الشهر <input type="month" id="mPick" value="${S.month}"></label></div>
   <section class="card"><h3>نسبة الإنجاز — <span id="mLbl"></span></h3><div id="dProg" class="loading">جارٍ التحميل…</div></section>
-  <section class="card"><h3>➕ تسجيل جولة / نشاط</h3><form id="addForm"><div class="grid-form">
-    <div><label>نوع النشاط</label><select id="fType" required></select></div>
+  <section class="card"><h3>➕ تسجيل جولة</h3><form id="addForm"><div class="grid-form">
     <div><label>التاريخ</label><input type="date" id="fDate" value="${today()}" required></div>
     <div><label>الوقت</label><input type="time" id="fTime" value="${nowT}"></div>
-    <div><label>العدد</label><input type="number" id="fCount" min="1" value="1" required></div>
     <div class="full"><label>عنوان الجولة</label><input id="fTitle" required placeholder="مثال: جولة إيمانية في سوق فراس"></div>
     <div><label>مكان الجولة</label><select id="fPlaceT">${placesList().map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>
     <div><label>المكان بالتحديد</label><input id="fPlace" placeholder="اسم السوق / المخيم / المركز"></div>
@@ -393,14 +390,14 @@ async function renderDaee(){
   $('#mPick').onchange = e => { S.month = e.target.value || thisMonth(); loadDaee(); };
   $('#addForm').onsubmit = async ev => {
     ev.preventDefault(); if (S.session.preview) return toast('هذه معاينة فقط — الحفظ متاح للمشرف نفسه', 1);
-    const t = S.types.find(t=>t.id===$('#fType').value); if (!t) return toast('اختر نوع النشاط', 1);
+    const t = {id:'tour', name:'جولة دعوية'};
     const date = $('#fDate').value, btn = ev.target.querySelector('button'); btn.disabled = true;
     try {
       const g = {p:[],u:[],x:[]}; S.marks.forEach((v,n)=>g[v].push(n));
       await API.addEntry({ uid:S.session.uid, name:S.session.name, area:S.session.area||'', typeId:t.id, typeName:t.name, date, month:date.slice(0,7),
         time:$('#fTime').value, title:$('#fTitle').value.trim(), placeType:$('#fPlaceT').value, place:$('#fPlace').value.trim(), category:$('#fCat').value.trim(),
-        count:Math.max(1, +$('#fCount').value||1), present:g.p, absentU:g.u, absentE:g.x, notes:$('#fNotes').value.trim(), createdAt:Date.now() });
-      toast('تم حفظ الجولة ✔'); ['fTitle','fPlace','fCat','fNotes'].forEach(i=>$('#'+i).value=''); $('#fCount').value = 1;
+        count:1, present:g.p, absentU:g.u, absentE:g.x, notes:$('#fNotes').value.trim(), createdAt:Date.now() });
+      toast('تم حفظ الجولة ✔'); ['fTitle','fPlace','fCat','fNotes'].forEach(i=>$('#'+i).value='');
       S.marks = new Map((S.session.staff||[]).map(n=>[n,'p'])); drawAtt();
       if (date.slice(0,7) !== S.month){ S.month = date.slice(0,7); $('#mPick').value = S.month; }
       loadDaee();
@@ -417,24 +414,23 @@ function drawAtt(){
 }
 async function loadDaee(){
   try {
-    S.types = await API.listTypes();
+    S.types = tourTypes();
     const all = await API.entriesForUser(S.session.uid);
     const mine = all.filter(e=>e.month===S.month);
     $('#mLbl').textContent = monthName(S.month);
-    $('#fType').innerHTML = S.types.length ? S.types.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('') : '<option value="">لا توجد أنواع بعد</option>';
     $('#dProg').className = ''; $('#dProg').innerHTML = progHTML(progressFor(mine, S.types));
     $('#dList').innerHTML = entriesTable(mine, {del:true});
   } catch(e){ toast(errMsg(e), 1); }
 }
 
 /* ============ لوحة المشرف ============ */
-const TABS = [['overview','نظرة عامة'],['log','سجل الجولات'],['daees','المناطق'],['types','أنواع الأنشطة'],['admins','المشرفون'],['settings','الإعدادات']];
+const TABS = [['overview','نظرة عامة'],['log','سجل الجولات'],['daees','المناطق'],['admins','المشرفون'],['settings','الإعدادات']];
 async function renderAdmin(){
   const tabs = TABS.filter(t => t[0] !== 'admins' || S.session.owner);
   if (!tabs.some(t=>t[0]===S.tab)) S.tab = 'overview';
   $('#main').innerHTML = `<div class="tabs">${tabs.map(([k,v])=>`<button class="tab ${S.tab===k?'on':''}" data-act="tab" data-id="${k}">${v}</button>`).join('')}</div><div id="admTools"></div><div id="adm" class="loading">جارٍ التحميل…</div>`;
   try {
-    [S.types, S.daees] = await Promise.all([API.listTypes(), API.listDaees()]);
+    S.types = tourTypes(); S.daees = await API.listDaees();
     const tl = $('#admTools'); if (tl) tl.outerHTML = `<div class="adm-tools"><select data-act="previewSel"><option value="">👁 معاينة صفحة مشرف منطقة…</option>${S.daees.filter(d=>d.active!==false).sort((x,y)=>(x.area||'').localeCompare(y.area||'','ar')).map(d=>`<option value="${d.uid}">${esc(d.area||d.name)} — ${esc(d.name)}</option>`).join('')}</select><button class="btn ghost" data-act="shareLink">📤 إرسال الرابط</button></div>`;
     if (S.tab==='overview' || S.tab==='log' || S.tab==='daees') S.entries = await API.entriesForMonth(S.month);
     const a = $('#adm'); a.className = '';
@@ -449,13 +445,13 @@ function tabOverview(a){
   const act = activeDaees();
   const rows = act.map(d=>({d, pr:progressFor(S.entries.filter(e=>e.uid===d.uid), S.types)})).sort((x,y)=>y.pr.overall-x.pr.overall);
   const avg = rows.length ? Math.round(rows.reduce((s,r)=>s+r.pr.overall,0)/rows.length) : 0;
-  const total = S.entries.reduce((s,e)=>s+(+e.count||0),0);
-  const sums = {}; S.entries.forEach(e=>sums[e.typeId]=(sums[e.typeId]||0)+(+e.count||0));
+  const total = S.entries.reduce((s,e)=>s+(+e.count||1),0);
+  const sums = {tour:0}; S.entries.forEach(e=>sums.tour += (+e.count||1));
   a.innerHTML = monthBar('نظرة عامة — ' + monthName(S.month)) + `
-  <div class="stats"><div class="stat"><b>${act.length}</b><span>منطقة نشطة</span></div><div class="stat"><b>${total}</b><span>مجموع الأنشطة المنجزة</span></div>
+  <div class="stats"><div class="stat"><b>${act.length}</b><span>منطقة نشطة</span></div><div class="stat"><b>${total}</b><span>مجموع الجولات</span></div>
   <div class="stat"><b>${S.entries.reduce((s,e)=>s+(e.present||[]).length,0)}</b><span>مجموع الحضور</span></div><div class="stat"><b>${avg}%</b><span>متوسط الإنجاز العام</span></div></div>
-  <section class="card"><h3>إنجاز القسم حسب النشاط</h3>${S.types.length ? `<div class="prog-cards">${S.types.map(t=>{const goal=(+t.target||0)*act.length, d=sums[t.id]||0, p=pct(d,goal);
-    return `<div class="pc ${p>=100?'done':''}"><div class="pc-h"><span>${esc(t.name)}</span><b>${p}%</b></div><div class="bar"><i style="width:${cap(p)}%"></i></div><small>${d} من ${goal} ${esc(t.unit||'')}</small></div>`;}).join('')}</div>` : '<p class="empty">أضف أنواع الأنشطة من تبويب «أنواع الأنشطة»</p>'}</section>
+  <section class="card"><h3>إنجاز القسم</h3>${S.types.length ? `<div class="prog-cards">${S.types.map(t=>{const goal=(+t.target||0)*act.length, d=sums[t.id]||0, p=pct(d,goal);
+    return `<div class="pc ${p>=100?'done':''}"><div class="pc-h"><span>${esc(t.name)}</span><b>${p}%</b></div><div class="bar"><i style="width:${cap(p)}%"></i></div><small>${d} من ${goal} ${esc(t.unit||'')}</small></div>`;}).join('')}</div>` : ''}</section>
   <section class="card"><h3>إنجاز كل منطقة</h3>${rows.length ? `<div class="tw"><table><thead><tr><th>#</th><th>المنطقة</th>${S.types.map(t=>`<th>${esc(t.name)}<br><small>الهدف ${+t.target||0}</small></th>`).join('')}<th>الإنجاز العام</th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr><td>${i+1}</td><td><span class="link" data-act="showDaee" data-id="${r.d.uid}">${esc(r.d.area||r.d.name)}</span><br><small>${esc(r.d.name)}</small></td>
   ${r.pr.rows.map(x=>`<td>${x.done} <small class="${pCls(x.p)}">(${x.p}%)</small></td>`).join('')}
@@ -539,6 +535,7 @@ function tabSettings(a){
   <div><label>عنوان الموقع</label><input id="sTitle" value="${esc(st.title||'الجولات الدعوية')}"></div>
   <div><label>اسم القسم</label><input id="sDept" value="${esc(st.dept||'قسم الدعوة والإرشاد')}"></div>
   <div><label>اسم المديرية</label><input id="sDir" value="${esc(st.directorate||'')}"></div>
+  <div><label>عدد الجولات المطلوبة شهرياً من كل منطقة</label><input id="sTarget" type="number" min="1" value="${+(st.target)||4}"></div>
   <div class="full"><label>رابط الموقع (يُرسل للمشرفين)</label><input id="sLink" dir="ltr" value="${esc(siteLink())}"></div>
   <div class="full"><label>أماكن الجولات (مكان في كل سطر)</label><textarea id="sPlaces" rows="6">${esc(placesList().join('\n'))}</textarea></div>
   <div><button class="btn">حفظ</button></div></form>
@@ -546,7 +543,7 @@ function tabSettings(a){
   <section class="card"><h3>نسخة احتياطية</h3><p style="color:var(--muted);font-size:14px">تنزيل كل البيانات (الدعاة، الأنشطة، الأنواع) في ملف واحد للاحتفاظ به.</p><button class="btn ghost" data-act="backup">تصدير كل البيانات</button></section>`;
   $('#sForm').onsubmit = async ev => {
     ev.preventDefault();
-    const s = {title:$('#sTitle').value.trim(), dept:$('#sDept').value.trim(), directorate:$('#sDir').value.trim(), link:$('#sLink').value.trim(), places:$('#sPlaces').value.split('\n').map(x=>x.trim()).filter(Boolean)};
+    const s = {title:$('#sTitle').value.trim(), dept:$('#sDept').value.trim(), directorate:$('#sDir').value.trim(), link:$('#sLink').value.trim(), target:Math.max(1,+$('#sTarget').value||4), places:$('#sPlaces').value.split('\n').map(x=>x.trim()).filter(Boolean)};
     try { await API.saveSettings(s); Object.assign(S.settings, s); applyTitle(); toast('تم الحفظ ✔'); } catch(e){ toast(errMsg(e), 1); }
   };
 }
@@ -664,7 +661,7 @@ document.addEventListener('click', async e => {
       await API.deleteType(id); toast('تم الحذف'); renderAdmin();
     }
     else if (act === 'csv'){
-      const rows = [['التاريخ','الوقت','المنطقة','المشرف','النشاط','العدد','عنوان الجولة','مكان الجولة','المكان بالتحديد','الفئة المستهدفة','عدد الحضور','الحاضرون','غائب بدون عذر','غائب بعذر','ملاحظات']].concat((S._log||[]).map(e=>[e.date,e.time,e.area,e.name,typeName(e),e.count,e.title,e.placeType,e.place,e.category,(e.present||[]).length,(e.present||[]).join('، '),(e.absentU||[]).join('، '),(e.absentE||[]).join('، '),e.notes]));
+      const rows = [['التاريخ','الوقت','المنطقة','المشرف','عنوان الجولة','مكان الجولة','المكان بالتحديد','الفئة المستهدفة','عدد الحضور','الحاضرون','غائب بدون عذر','غائب بعذر','ملاحظات']].concat((S._log||[]).map(e=>[e.date,e.time,e.area,e.name,e.title,e.placeType,e.place,e.category,(e.present||[]).length,(e.present||[]).join('، '),(e.absentU||[]).join('، '),(e.absentE||[]).join('، '),e.notes]));
       download('سجل-الجولات-' + S.month + '.csv', '\ufeff' + rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'), 'text/csv;charset=utf-8');
     }
     else if (act === 'backup'){
