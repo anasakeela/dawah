@@ -9,7 +9,7 @@
 1. أنشئ مشروعاً جديداً في Firebase.
 2. فعّل **Authentication** بطريقة **Email/Password**.
 3. من Authentication ← Users ← Add user، أنشئ حساب المشرف:
-   - البريد: `admin@dawah-tours.app`
+   - البريد: `anas.akeela2017@gmail.com`
    - كلمة المرور: اختر كلمة قوية
    (تدخل للموقع بعدها باسم المستخدم `admin`)
 4. أنشئ **Firestore Database**، والصق محتوى `firestore-rules.txt` في تبويب «القواعد» ثم «نشر».

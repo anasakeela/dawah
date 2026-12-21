@@ -112,6 +112,7 @@ const firebaseConfig = {
 };
 const DOMAIN = 'dawah-tours.app';   // نطاق وهمي لأسماء المستخدمين (لا تغيّره بعد البدء)
 const ADMIN_USER = 'admin';         // اسم مستخدم المشرف العام
+const ADMIN_EMAIL = 'anas.akeela2017@gmail.com'; // بريد حساب المشرف في Firebase
 /* =========================================== */
 
 const DEMO = !firebaseConfig.apiKey;
@@ -155,9 +156,9 @@ const FB = {
     firebase.initializeApp(firebaseConfig);
     this.auth = firebase.auth(); this.db = firebase.firestore();
   },
-  email(u){ return u.trim().toLowerCase() + '@' + DOMAIN; },
+  email(u){ u = u.trim().toLowerCase(); if (u === ADMIN_USER) return ADMIN_EMAIL; return u.includes('@') ? u : u + '@' + DOMAIN; },
   async session(user){
-    if (user.email === this.email(ADMIN_USER)) return { uid:user.uid, role:'admin', name:'المشرف العام' };
+    if ((user.email||'').toLowerCase() === ADMIN_EMAIL) return { uid:user.uid, role:'admin', name:'المشرف العام' };
     const d = await this.db.collection('users').doc(user.uid).get();
     if (!d.exists){ await this.auth.signOut(); throw new Error('nouser'); }
     const p = d.data();
