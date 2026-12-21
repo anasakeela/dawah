@@ -158,7 +158,9 @@ const FB = {
   },
   email(u){ u = u.trim().toLowerCase(); if (u === ADMIN_USER) return ADMIN_EMAIL; return u.includes('@') ? u : u + '@' + DOMAIN; },
   async session(user){
-    if ((user.email||'').toLowerCase() === ADMIN_EMAIL) return { uid:user.uid, role:'admin', name:'المشرف العام' };
+    if ((user.email||'').toLowerCase() === ADMIN_EMAIL) return { uid:user.uid, role:'admin', owner:true, name:'المشرف العام' };
+    const a = await this.db.collection('admins').doc(user.uid).get();
+    if (a.exists){ const x = a.data(); if (x.active === false){ await this.auth.signOut(); throw new Error('disabled'); } return { uid:user.uid, role:'admin', ...x }; }
     const d = await this.db.collection('users').doc(user.uid).get();
     if (!d.exists){ await this.auth.signOut(); throw new Error('nouser'); }
     const p = d.data();
@@ -173,6 +175,18 @@ const FB = {
   async listTypes(){ const q = await this.db.collection('types').get(); return q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0)); },
   async saveType(t){ const {id,...data} = t; if (id) await this.db.collection('types').doc(id).set(data,{merge:true}); else await this.db.collection('types').add(data); },
   deleteType(id){ return this.db.collection('types').doc(id).delete(); },
+  async listAdmins(){ const q = await this.db.collection('admins').get(); return q.docs.map(d=>({uid:d.id,...d.data()})); },
+  async newAuthUser(username,password){
+    if (!this.sec) this.sec = firebase.initializeApp(firebaseConfig, 'secondary');
+    const c = await this.sec.auth().createUserWithEmailAndPassword(this.email(username), password);
+    const uid = c.user.uid; await this.sec.auth().signOut(); return uid;
+  },
+  async createAdmin({name,username,password,phone}){
+    const uid = await this.newAuthUser(username,password);
+    await this.db.collection('admins').doc(uid).set({name,username,phone,active:true,createdAt:Date.now()});
+    await this.db.collection('creds').doc(uid).set({username,password});
+  },
+  updateAdmin(uid,data){ return this.db.collection('admins').doc(uid).set(data,{merge:true}); },
   async listDaees(){ const q = await this.db.collection('users').get(); return q.docs.map(d=>({uid:d.id,...d.data()})); },
   async createDaee({name,username,password,phone,area}){
     if (!this.sec) this.sec = firebase.initializeApp(firebaseConfig, 'secondary');
@@ -196,6 +210,7 @@ const Demo = {
   seed(){
     const m = thisMonth(), n='أحمد محمد (تجريبي)';
     return { settings:{},
+      admins:[],
       users:[{uid:'u1',username:'ahmad',password:'123456',name:n,phone:'0590000000',area:'المنطقة الشمالية',active:true}],
       types:[{id:'t1',name:'درس في المسجد',unit:'درس',target:8,order:1},{id:'t2',name:'جولة دعوية',unit:'جولة',target:4,order:2},{id:'t3',name:'زيارة دعوية',unit:'زيارة',target:6,order:3},{id:'t4',name:'خطبة جمعة',unit:'خطبة',target:4,order:4}],
       entries:[{id:'e1',uid:'u1',name:n,typeId:'t1',typeName:'درس في المسجد',date:m+'-03',month:m,count:3,place:'مسجد الهدى',notes:'',createdAt:1},
@@ -208,7 +223,9 @@ const Demo = {
   _s(s){ this.cur = s; try { sessionStorage.setItem('dawah_demo_s', JSON.stringify(s)); } catch(e){} return s; },
   async signIn(u,p){
     u = u.trim().toLowerCase();
-    if (u === ADMIN_USER && p === 'admin123') return this._s({uid:'admin',role:'admin',name:'المشرف العام'});
+    if (u === ADMIN_USER && p === 'admin123') return this._s({uid:'admin',role:'admin',owner:true,name:'المشرف العام'});
+    const ad = (this.load().admins||[]).find(x=>x.username===u && x.password===p);
+    if (ad){ if (ad.active === false) throw new Error('disabled'); const {password, ...r} = ad; return this._s({...r, role:'admin'}); }
     const x = this.load().users.find(x=>x.username===u && x.password===p);
     if (!x) throw {code:'auth/invalid-credential'};
     if (x.active === false) throw new Error('disabled');
@@ -221,10 +238,13 @@ const Demo = {
   async listTypes(){ return this.load().types.map(t=>({...t})).sort((a,b)=>(a.order||0)-(b.order||0)); },
   async saveType(t){ const d=this.load(); if (t.id){ Object.assign(d.types.find(x=>x.id===t.id)||{}, t); } else d.types.push({...t,id:uid36()}); this.save(); },
   async deleteType(id){ const d=this.load(); d.types = d.types.filter(x=>x.id!==id); this.save(); },
+  async listAdmins(){ return (this.load().admins||[]).map(({password,...r})=>({...r})); },
+  async createAdmin(o){ const d=this.load(); d.admins=d.admins||[]; if (o.username===ADMIN_USER || d.users.some(x=>x.username===o.username) || d.admins.some(x=>x.username===o.username)) throw {code:'taken'}; d.admins.push({...o,uid:uid36(),active:true,createdAt:Date.now()}); this.save(); },
+  async updateAdmin(uid,data){ Object.assign((this.load().admins||[]).find(x=>x.uid===uid)||{}, data); this.save(); },
   async listDaees(){ return this.load().users.map(({password,...r})=>({...r})); },
   async createDaee(o){ const d=this.load(); if (o.username===ADMIN_USER || d.users.some(x=>x.username===o.username)) throw {code:'taken'}; d.users.push({...o,uid:uid36(),active:true,createdAt:Date.now()}); this.save(); },
   async updateDaee(uid,data){ Object.assign(this.load().users.find(x=>x.uid===uid)||{}, data); this.save(); },
-  async getCreds(){ const m={}; this.load().users.forEach(x=>m[x.uid]={username:x.username,password:x.password}); return m; },
+  async getCreds(){ const m={}; [...this.load().users, ...(this.load().admins||[])].forEach(x=>m[x.uid]={username:x.username,password:x.password}); return m; },
   async entriesForUser(uid){ return this.load().entries.filter(e=>e.uid===uid).map(e=>({...e})); },
   async entriesForMonth(m){ return this.load().entries.filter(e=>e.month===m).map(e=>({...e})); },
   async allEntries(){ return this.load().entries.map(e=>({...e})); },
@@ -287,7 +307,7 @@ function showLogin(){
 }
 function enter(s){
   S.session = s; $('#hdr').classList.remove('hidden');
-  $('#whoName').textContent = s.name; $('#whoRole').textContent = s.role==='admin' ? 'مدير النظام' : 'داعية';
+  $('#whoName').textContent = s.name; $('#whoRole').textContent = s.role!=='admin' ? 'داعية' : (s.owner ? 'مدير النظام' : 'مشرف الجولات');
   applyTitle();
   s.role === 'admin' ? renderAdmin() : renderDaee();
 }
@@ -333,14 +353,17 @@ async function loadDaee(){
 }
 
 /* ============ لوحة المشرف ============ */
-const TABS = [['overview','نظرة عامة'],['log','سجل الأنشطة'],['daees','الدعاة'],['types','أنواع الأنشطة'],['settings','الإعدادات']];
+const TABS = [['overview','نظرة عامة'],['log','سجل الأنشطة'],['daees','الدعاة'],['types','أنواع الأنشطة'],['admins','المشرفون'],['settings','الإعدادات']];
 async function renderAdmin(){
-  $('#main').innerHTML = `<div class="tabs">${TABS.map(([k,v])=>`<button class="tab ${S.tab===k?'on':''}" data-act="tab" data-id="${k}">${v}</button>`).join('')}</div><div id="adm" class="loading">جارٍ التحميل…</div>`;
+  const tabs = TABS.filter(t => t[0] !== 'admins' || S.session.owner);
+  if (!tabs.some(t=>t[0]===S.tab)) S.tab = 'overview';
+  $('#main').innerHTML = `<div class="tabs">${tabs.map(([k,v])=>`<button class="tab ${S.tab===k?'on':''}" data-act="tab" data-id="${k}">${v}</button>`).join('')}</div><div id="adm" class="loading">جارٍ التحميل…</div>`;
   try {
     [S.types, S.daees] = await Promise.all([API.listTypes(), API.listDaees()]);
     if (S.tab==='overview' || S.tab==='log' || S.tab==='daees') S.entries = await API.entriesForMonth(S.month);
     const a = $('#adm'); a.className = '';
-    ({overview:tabOverview, log:tabLog, daees:tabDaees, types:tabTypes, settings:tabSettings})[S.tab](a);
+    if (S.tab==='admins') S.admins = await API.listAdmins();
+    ({overview:tabOverview, log:tabLog, daees:tabDaees, types:tabTypes, admins:tabAdmins, settings:tabSettings})[S.tab](a);
   } catch(e){ $('#adm').innerHTML = `<p class="empty">${esc(errMsg(e))}</p>`; }
 }
 const monthBar = t => `<div class="toolbar"><h2>${t}</h2><label>الشهر <input type="month" value="${S.month}" data-act="month"></label></div>`;
@@ -412,6 +435,27 @@ function tabTypes(a){
     catch(e){ toast(errMsg(e), 1); }
   };
 }
+function tabAdmins(a){
+  const list = [...(S.admins||[])].sort((x,y)=>(x.name||'').localeCompare(y.name||'','ar'));
+  a.innerHTML = `<section class="card"><h3>➕ إضافة مشرف جولات</h3><p style="color:var(--muted);font-size:13px;margin-top:-6px">المشرف له نفس صلاحياتك: يتابع الجميع، ويضيف الدعاة وأنواع الأنشطة، ويعدّل الإعدادات.</p><form id="aForm" class="grid-form">
+  <div><label>الاسم الكامل</label><input id="aName" required></div>
+  <div><label>اسم المستخدم (إنجليزي)</label><input id="aUser" dir="ltr" required placeholder="supervisor"></div>
+  <div><label>كلمة المرور</label><input id="aPass" dir="ltr" value="${genPass()}" required></div>
+  <div><label>رقم الجوال (واتساب)</label><input id="aPhone" dir="ltr" placeholder="059xxxxxxx"></div>
+  <div><button class="btn">إضافة</button></div></form></section>
+  <section class="card"><h3>المشرفون (${list.length})</h3>${list.length ? `<div class="tw"><table><thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الجوال</th><th>إجراءات</th></tr></thead><tbody>
+  ${list.map(d=>`<tr class="${d.active===false?'off':''}"><td>${esc(d.name)}${d.active===false?' <small>(موقوف)</small>':''}</td><td dir="ltr">${esc(d.username)}</td><td dir="ltr">${esc(d.phone||'')}</td>
+  <td style="white-space:nowrap"><button class="mini wa" data-act="waA" data-id="${d.uid}">واتساب</button><button class="mini" data-act="copyA" data-id="${d.uid}">نسخ بيانات الدخول</button><button class="mini ${d.active===false?'':'danger'}" data-act="toggleA" data-id="${d.uid}">${d.active===false?'تفعيل':'إيقاف'}</button></td></tr>`).join('')}
+  </tbody></table></div>` : '<p class="empty">لم تُضف أي مشرف بعد</p>'}</section>`;
+  $('#aForm').onsubmit = async ev => {
+    ev.preventDefault(); const username = $('#aUser').value.trim().toLowerCase(), password = $('#aPass').value.trim();
+    if (!/^[a-z0-9._-]{3,30}$/.test(username) || username===ADMIN_USER) return toast('اسم المستخدم: حروف إنجليزية وأرقام فقط (3 أحرف فأكثر)', 1);
+    if (password.length < 6) return toast('كلمة المرور 6 أحرف على الأقل', 1);
+    const b = ev.target.querySelector('button'); b.disabled = true;
+    try { await API.createAdmin({name:$('#aName').value.trim(), username, password, phone:$('#aPhone').value.trim()}); toast('تمت إضافة المشرف ✔'); renderAdmin(); }
+    catch(e){ toast(errMsg(e), 1); b.disabled = false; }
+  };
+}
 function tabSettings(a){
   const st = S.settings;
   a.innerHTML = `<section class="card"><h3>بيانات الموقع</h3><form id="sForm" class="grid-form">
@@ -457,6 +501,17 @@ document.addEventListener('click', async e => {
       const msg = `السلام عليكم ورحمة الله\nأخي الداعية ${d.name}\nرابط منصة ${S.settings.title||'الجولات الدعوية'}:\n${siteLink()}\nاسم المستخدم: ${c.username}\nكلمة المرور: ${c.password}`;
       if (act === 'copy'){ try { await navigator.clipboard.writeText(msg); toast('تم النسخ ✔'); } catch(err){ prompt('انسخ النص:', msg); } }
       else { let ph = String(d.phone||'').replace(/\D/g,''); if (ph.startsWith('0')) ph = '970' + ph.slice(1); window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(msg), '_blank'); }
+    }
+    else if (act === 'waA' || act === 'copyA'){
+      const d = (S.admins||[]).find(x=>x.uid===id), c = (await API.getCreds())[id] || {username:d.username,password:'(غير محفوظة)'};
+      const msg = `السلام عليكم ورحمة الله\nالأخ ${d.name}\nتم إنشاء حسابك مشرفاً للجولات في منصة ${S.settings.title||'الجولات الدعوية'}:\n${siteLink()}\nاسم المستخدم: ${c.username}\nكلمة المرور: ${c.password}`;
+      if (act === 'copyA'){ try { await navigator.clipboard.writeText(msg); toast('تم النسخ ✔'); } catch(err){ prompt('انسخ النص:', msg); } }
+      else { let ph = String(d.phone||'').replace(/\D/g,''); if (ph.startsWith('0')) ph = '970' + ph.slice(1); window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(msg), '_blank'); }
+    }
+    else if (act === 'toggleA'){
+      const d = (S.admins||[]).find(x=>x.uid===id), on = d.active === false;
+      if (!on && !confirm('إيقاف حساب المشرف ' + d.name + '؟')) return;
+      await API.updateAdmin(id, {active:on}); toast(on ? 'تم التفعيل' : 'تم الإيقاف'); renderAdmin();
     }
     else if (act === 'toggle'){
       const d = S.daees.find(x=>x.uid===id), on = d.active === false;
