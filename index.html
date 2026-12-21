@@ -482,7 +482,7 @@ function tabLog(a){
   a.innerHTML = monthBar('سجل الجولات — ' + monthName(S.month)) + `<section class="card"><div class="grid-form" style="margin-bottom:14px">
   <div><label>المنطقة</label><select data-act="fD"><option value="">الجميع</option>${S.daees.map(d=>`<option value="${d.uid}" ${S.filterD===d.uid?'selected':''}>${esc(d.area||d.name)}</option>`).join('')}</select></div>
   <div><label>النشاط</label><select data-act="fT"><option value="">الكل</option>${S.types.map(t=>`<option value="${t.id}" ${S.filterT===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
-  <div style="display:flex;gap:6px"><button class="btn ghost" data-act="csv">تنزيل Excel</button><button class="btn ghost" data-act="printAll">طباعة الكل / PDF</button></div></div>${entriesTable(list,{name:true,del:true})}</section>`;
+  <div style="display:flex;gap:6px"><button class="btn ghost" data-act="csv">📊 تنزيل Excel</button><button class="btn ghost" data-act="printAll">طباعة الكل / PDF</button></div></div>${entriesTable(list,{name:true,del:true})}</section>`;
   S._log = list;
 }
 function tabDaees(a){
@@ -679,7 +679,17 @@ document.addEventListener('click', async e => {
     }
     else if (act === 'csv'){
       const rows = [['التاريخ','الوقت','المنطقة','المشرف','عنوان الجولة','مكان الجولة','المكان بالتحديد','الفئة المستهدفة','عدد الحضور','الحاضرون','غائب بدون عذر','غائب بعذر','ملاحظات']].concat((S._log||[]).map(e=>[e.date,e.time,e.area,e.name,e.title,e.placeType,e.place,e.category,(e.present||[]).length,(e.present||[]).join('، '),(e.absentU||[]).join('، '),(e.absentE||[]).join('، '),e.notes]));
-      download('سجل-الجولات-' + S.month + '.csv', '\ufeff' + rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'), 'text/csv;charset=utf-8');
+      rows[0].unshift('اليوم'); rows.slice(1).forEach(r=>r.unshift(dayName(r[0])));
+      el.disabled = true;
+      try {
+        if (!window.XLSX) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+        const ws = XLSX.utils.aoa_to_sheet(rows.map(r=>r.map(v=>v??'')));
+        ws['!cols'] = rows[0].map((h,i)=>({wch: [9,11,7,9,24,28,14,16,22,9,45,30,30,30][i] || 18}));
+        const wb = XLSX.utils.book_new(); wb.Workbook = {Views:[{RTL:true}]};
+        XLSX.utils.book_append_sheet(wb, ws, 'سجل الجولات');
+        XLSX.writeFile(wb, 'سجل-الجولات-' + S.month + '.xlsx');
+      } catch(err){ toast('تعذّر إنشاء ملف Excel، تحقق من الإنترنت', 1); }
+      finally { el.disabled = false; }
     }
     else if (act === 'backupWord' || act === 'backupPdf'){
       el.disabled = true;
